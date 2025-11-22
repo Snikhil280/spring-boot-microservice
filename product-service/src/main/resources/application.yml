@@ -11,9 +11,12 @@ spring:
         dialect: org.hibernate.dialect.MySQL8Dialect
 
   datasource:
-    url: jdbc:mysql://localhost:3306/product-service?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&serverTimezone=UTC&allowMultiQueries=true
+    url: jdbc:mysql://localhost:3306/product_service?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&serverTimezone=UTC&allowMultiQueries=true
     username: root
     password: root
 
   liquibase:
     change-log: classpath:db/app-changelog.xml
+
+server:
+  port: 8081
