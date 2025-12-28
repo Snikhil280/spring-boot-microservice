@@ -1,0 +1,108 @@
+services:
+  eurekaserver:
+    image: "snikhil280/eureka-server:v1"
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      - SERVER_PORT=8761
+    deploy:
+      resources:
+        limits:
+          memory: 500m
+    networks:
+      - eazybank
+
+  gateway:
+    image: "snikhil280/gateway-server:v1"
+    container_name: gateway-service
+    depends_on:
+      - eurekaserver
+    ports:
+      - "8000:8000"
+    environment:
+      SPRING_APPLICATION_NAME: "gateway"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eurekaserver:8761/eureka/"
+      EUREKA_CLINT_REGISTER_WITH_EUREKA: "true"
+      EUREKA_CLIENT_FETCH_REGISTRY: "true"
+      SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_ENABLED: "true"
+      SPRING_CLOUD_GATEWAY_DISCOVERY_LOCATOR_LOWER_CASE_SERVICE_ID: "true"
+    deploy:
+      resources:
+        limits:
+          memory: 500m
+    networks:
+      - eazybank
+
+  inventory:
+    image: "snikhil280/inventory-service:v1"
+    container_name: inventory-service
+    depends_on:
+      - mysql-db
+      - eurekaserver
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_APPLICATION_NAME: "inventory"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql-db:3306/inventory_service?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&serverTimezone=UTC&allowMultiQueries=true"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eurekaserver:8761/eureka/"
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - eazybank
+
+  orders:
+    image: "snikhil280/order-service:v1"
+    container_name: orders-service
+    depends_on:
+      - mysql-db
+      - eurekaserver
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_APPLICATION_NAME: "order"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql-db:3306/order_service?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&serverTimezone=UTC&allowMultiQueries=true"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eurekaserver:8761/eureka/"
+      INVENTORY_SERVICE_NAME: "inventory"
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - eazybank
+
+  products:
+    image: "snikhil280/product-service:v1"
+    container_name: products-service
+    depends_on:
+      - mysql-db
+      - eurekaserver
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_APPLICATION_NAME: "product"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql-db:3306/product_service?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&serverTimezone=UTC&allowMultiQueries=true"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://eurekaserver:8761/eureka/"
+    deploy:
+      resources:
+        limits:
+          memory: 700m
+    networks:
+      - eazybank
+
+  mysql-db:
+    image: "mysql:8.4.7"
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - /Users/nikhilkumar/Documents/mysql_data:/var/lib/mysql
+    networks:
+      - eazybank
+networks:
+  eazybank:
+    driver: "bridge"
